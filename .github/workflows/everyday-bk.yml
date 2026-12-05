@@ -1,0 +1,36 @@
+name: Ежедневный отчёт БК
+
+on:
+  schedule:
+    - cron: '0 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: everyday-bk-report
+  cancel-in-progress: false
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Получить файлы проекта
+        uses: actions/checkout@v4
+      - name: Подготовить Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Установить зависимости
+        run: python -m pip install -r everyday-bk/requirements.txt
+      - name: Отправить отчёт в группы
+        working-directory: everyday-bk
+        env:
+          NEPSELL_CLIENT_ID: ${{ secrets.BK_NEPSELL_CLIENT_ID }}
+          NEPSELL_TOKEN: ${{ secrets.BK_NEPSELL_TOKEN }}
+          TELEGRAM_TOKEN: ${{ secrets.BK_TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_IDS: ${{ secrets.BK_TELEGRAM_CHAT_IDS }}
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: python github_run.py
