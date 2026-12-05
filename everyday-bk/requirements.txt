@@ -1,0 +1,5 @@
+aiohttp>=3.11,<4
+loguru>=0.7,<1
+pydantic-settings>=2,<3
+tenacity>=8,<10
+Pillow>=11,<13
